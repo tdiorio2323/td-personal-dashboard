@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TD STUDIOS - Personal Dashboard</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+
+        :root {
+            --primary-cyan: #00d4ff;
+            --primary-orange: #ff6b35;
+            --accent-gold: #ffd700;
+            --success-green: #00ff88;
+            --warning-yellow: #ffad00;
+            --error-red: #ff4757;
+            --terminal-bg: #0a0a0a;
+            --container-bg: #1a1a1a;
+            --claude-bg: #0d1117;
+            --claude-header: #21262d;
+            --border-color: #333;
+            --input-bg: #161b22;
+            --input-border: #30363d;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --comment-color: #6a9955;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--terminal-bg);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+        }
+
+        .dashboard-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .dashboard-header {
+            background: var(--container-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .td-logo {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 18px;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--primary-cyan), #0099cc, #0066aa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .breadcrumb {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--success-green);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success-green);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Data Management Buttons */
+        .data-controls {
+            display: flex;
+            gap: 10px;
+            margin-left: 20px;
+        }
+
+        .data-btn {
+            background: rgba(255, 107, 53, 0.1);
+            border: 1px solid var(--primary-orange);
+            color: var(--primary-orange);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .data-btn:hover {
+            background: var(--primary-orange);
+            color: #000;
+        }
+
+        .data-btn.export {
+            border-color: var(--success-green);
+            color: var(--success-green);
+            background: rgba(0, 255, 136, 0.1);
+        }
+
+        .data-btn.export:hover {
+            background: var(--success-green);
+            color: #000;
+        }
+
+        /* Component Grid */
+        .components-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .component-card {
+            background: var(--container-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .component-card:hover {
+            border-color: var(--primary-cyan);
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0, 212, 255, 0.1);
+        }
+
+        .component-header {
+            background: var(--claude-header);
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .component-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .component-icon {
+            font-size: 18px;
+        }
+
+        .component-status {
+            font-size: 12px;
+            color: var(--success-green);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .component-content {
+            background: var(--claude-bg);
+            padding: 20px;
+        }
+
+        /* File Manager */
+        .file-manager {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .file-nav {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .file-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 12px;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .file-item:hover {
+            background: rgba(0, 212, 255, 0.1);
+            border-color: var(--primary-cyan);
+        }
+
+        .file-icon {
+            font-size: 16px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .file-name {
+            flex: 1;
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        .file-size {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .file-date {
+            font-size: 12px;
+            color: var(--text-secondary);
+            width: 80px;
+        }
+
+        /* Quick Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+        }
+
+        .stat-item {
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 6px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-cyan);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Terminal */
+        .terminal-window {
+            background: #000;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+        }
+
+        .terminal-header-bar {
+            background: var(--claude-header);
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .terminal-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .terminal-dot.red { background: #ff5f56; }
+        .terminal-dot.yellow { background: #ffbd2e; }
+        .terminal-dot.green { background: #27ca3f; }
+
+        .terminal-body {
+            padding: 15px;
+            color: var(--success-green);
+            min-height: 200px;
+        }
+
+        .terminal-line {
+            margin-bottom: 5px;
+        }
+
+        .terminal-prompt {
+            color: var(--success-green);
+        }
+
+        .terminal-output {
+            color: var(--text-secondary);
+            margin-left: 20px;
+        }
+
+        .cursor {
+            background: var(--success-green);
+            animation: blink 1s infinite;
+            display: inline-block;
+            width: 8px;
+            height: 14px;
+            margin-left: 2px;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        /* Task Manager */
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .task-item:hover {
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        .task-checkbox {
+            width: 16px;
+            height: 16px;
+            border: 1px solid var(--input-border);
+            border-radius: 3px;
+            background: var(--claude-bg);
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .task-checkbox.checked {
+            background: var(--success-green);
+            border-color: var(--success-green);
+        }
+
+        .task-checkbox.checked::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #000;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .task-text {
+            flex: 1;
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        .task-item.completed .task-text {
+            text-decoration: line-through;
+            color: var(--text-secondary);
+            opacity: 0.7;
+        }
+
+        .task-priority {
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .priority-high {
+            background: rgba(255, 71, 87, 0.2);
+            color: var(--error-red);
+        }
+
+        .priority-medium {
+            background: rgba(255, 173, 0, 0.2);
+            color: var(--warning-yellow);
+        }
+
+        .priority-low {
+            background: rgba(0, 212, 255, 0.2);
+            color: var(--primary-cyan);
+        }
+
+        /* Notes */
+        .notes-area {
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 6px;
+            padding: 15px;
+            min-height: 200px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            color: var(--text-primary);
+            resize: vertical;
+            outline: none;
+            width: 100%;
+        }
+
+        .notes-area:focus {
+            border-color: var(--primary-cyan);
+            box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.1);
+        }
+
+        /* Calendar */
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 1px;
+            background: var(--input-border);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .calendar-day {
+            background: var(--input-bg);
+            padding: 10px 5px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .calendar-day:hover {
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        .calendar-day.today {
+            background: var(--primary-cyan);
+            color: #000;
+            font-weight: 600;
+        }
+
+        .calendar-day.has-event {
+            position: relative;
+        }
+
+        .calendar-day.has-event::after {
+            content: '';
+            position: absolute;
+            bottom: 2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 4px;
+            background: var(--success-green);
+            border-radius: 50%;
+        }
+
+        /* System Monitor */
+        .monitor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 15px;
+        }
+
+        .monitor-item {
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 6px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .monitor-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .monitor-value.good { color: var(--success-green); }
+        .monitor-value.warning { color: var(--warning-yellow); }
+        .monitor-value.critical { color: var(--error-red); }
+
+        .monitor-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: var(--input-border);
+            border-radius: 2px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-fill.good { background: var(--success-green); }
+        .progress-fill.warning { background: var(--warning-yellow); }
+        .progress-fill.critical { background: var(--error-red); }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .action-btn {
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid var(--primary-cyan);
+            color: var(--primary-cyan);
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .action-btn:hover {
+            background: var(--primary-cyan);
+            color: #000;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--success-green);
+            color: #000;
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            font-weight: 600;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.error {
+            background: var(--error-red);
+            color: white;
+        }
+
+        /* Client Management Styles */
+        .client-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .client-card {
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 8px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .client-card:hover {
+            border-color: var(--primary-cyan);
+            background: rgba(0, 212, 255, 0.05);
+        }
+
+        .client-card.active {
+            border-color: var(--primary-cyan);
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        .client-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .client-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 6px;
+            background: var(--primary-cyan);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #000;
+            font-size: 16px;
+        }
+
+        .client-info h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .client-info p {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .client-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 8px;
+        }
+
+        .client-details {
+            background: var(--claude-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        .client-details.hidden {
+            display: none;
+        }
+
+        .client-detail-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .client-detail-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .client-detail-logo {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            background: var(--primary-cyan);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #000;
+            font-size: 20px;
+        }
+
+        .client-detail-info h3 {
+            font-size: 18px;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .client-detail-info p {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .client-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .client-tab {
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            color: var(--text-secondary);
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .client-tab.active {
+            background: var(--primary-cyan);
+            color: #000;
+            border-color: var(--primary-cyan);
+        }
+
+        .client-tab-content {
+            display: none;
+        }
+
+        .client-tab-content.active {
+            display: block;
+        }
+
+        .client-file-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+        }
+
+        .client-file-item {
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 6px;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .client-file-item:hover {
+            border-color: var(--primary-cyan);
+        }
+
+        .client-file-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .client-file-name {
+            font-size: 11px;
+            color: var(--text-primary);
+            word-break: break-word;
+        }
+
+        .client-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .client-form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .client-form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .client-form label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .client-form input,
+        .client-form textarea {
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 4px;
+            padding: 8px 12px;
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .client-form input:focus,
+        .client-form textarea:focus {
+            border-color: var(--primary-cyan);
+            box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.1);
+        }
+
+        .client-form textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .project-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .project-item {
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 6px;
+            padding: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .project-info h5 {
+            font-size: 14px;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .project-info p {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .project-status {
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-active {
+            background: rgba(0, 255, 136, 0.2);
+            color: var(--success-green);
+        }
+
+        .status-pending {
+            background: rgba(255, 173, 0, 0.2);
+            color: var(--warning-yellow);
+        }
+
+        .status-completed {
+            background: rgba(0, 212, 255, 0.2);
+            color: var(--primary-cyan);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .components-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+
+            .user-info {
+                margin-left: 0;
+            }
+
+            .data-controls {
+                margin-left: 0;
+            }
+
+            .client-form {
+                grid-template-columns: 1fr;
+            }
+
+            .client-tabs {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <div class="dashboard-header">
+            <div class="header-left">
+                <div class="td-logo">TD STUDIOS</div>
+                <div class="breadcrumb">~/personal-dashboard/</div>
+            </div>
+            <div class="user-info">
+                <div class="data-controls">
+                    <button class="data-btn export" onclick="exportData()">💾 Export</button>
+                    <button class="data-btn import" onclick="importData()">📁 Import</button>
+                    <button class="data-btn" onclick="clearAllData()">🗑️ Clear</button>
+                </div>
+                <div class="status-indicator">
+                    <div class="status-dot"></div>
+                    <span>ONLINE</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Components Grid -->
+        <div class="components-grid">
+            <!-- File Manager -->
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-title">
+                        <span class="component-icon">📁</span>
+                        File Manager
+                    </div>
+                    <div class="component-status">./files</div>
+                </div>
+                <div class="component-content">
+                    <div class="file-manager">
+                        <div class="file-nav">
+                            <span>~/Documents/Projects/</span>
+                        </div>
+                        <div class="file-list">
+                            <div class="file-item" onclick="openFile(this)">
+                                <div class="file-icon">📄</div>
+                                <div class="file-name">project-proposal.md</div>
+                                <div class="file-size">2.4KB</div>
+                                <div class="file-date">Dec 18</div>
+                            </div>
+                            <div class="file-item" onclick="openFile(this)">
+                                <div class="file-icon">📊</div>
+                                <div class="file-name">analytics-report.xlsx</div>
+                                <div class="file-size">145KB</div>
+                                <div class="file-date">Dec 17</div>
+                            </div>
+                            <div class="file-item" onclick="openFile(this)">
+                                <div class="file-icon">🎨</div>
+                                <div class="file-name">brand-assets/</div>
+                                <div class="file-size">--</div>
+                                <div class="file-date">Dec 15</div>
+                            </div>
+                            <div class="file-item" onclick="openFile(this)">
+                                <div class="file-icon">💻</div>
+                                <div class="file-name">automation-scripts/</div>
+                                <div class="file-size">--</div>
+                                <div class="file-date">Dec 10</div>
+                            </div>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="action-btn" onclick="uploadFile()">+ Upload</button>
+                            <button class="action-btn" onclick="createFolder()">+ Folder</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-title">
+                        <span class="component-icon">📊</span>
+                        Dashboard Stats
+                    </div>
+                    <div class="component-status">./stats</div>
+                </div>
+                <div class="component-content">
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value" id="file-count">47</div>
+                            <div class="stat-label">Files</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="storage-used">2.3GB</div>
+                            <div class="stat-label">Storage</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="projects">12</div>
+                            <div class="stat-label">Projects</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="tasks-done">8/15</div>
+                            <div class="stat-label">Tasks</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Terminal -->
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-title">
+                        <span class="component-icon">💻</span>
+                        Terminal
+                    </div>
+                    <div class="component-status">./terminal</div>
+                </div>
+                <div class="component-content">
+                    <div class="terminal-window">
+                        <div class="terminal-header-bar">
+                            <div class="terminal-dot red"></div>
+                            <div class="terminal-dot yellow"></div>
+                            <div class="terminal-dot green"></div>
+                        </div>
+                        <div class="terminal-body">
+                            <div class="terminal-line">
+                                <span class="terminal-prompt">user@td-studios:~$</span> w
+                            </div>
+                            <div class="terminal-line terminal-output">
+                                🚀 Your Clean Workspace:<br>
+                                Active Projects:<br>
+                                  td-personal-dashboard<br>
+                                  CABANA_MASTER<br>
+                                  studio
+                            </div>
+                            <div class="terminal-line">
+                                <span class="terminal-prompt">user@td-studios:~$</span> <span class="cursor"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Task Manager -->
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-title">
+                        <span class="component-icon">✅</span>
+                        Task Manager
+                    </div>
+                    <div class="component-status">./tasks</div>
+                </div>
+                <div class="component-content">
+                    <div class="task-list">
+                        <div class="task-item completed" onclick="toggleTask(this)">
+                            <div class="task-checkbox checked"></div>
+                            <div class="task-text">Deploy dashboard to Vercel</div>
+                            <div class="task-priority priority-high">HIGH</div>
+                        </div>
+                        <div class="task-item" onclick="toggleTask(this)">
+                            <div class="task-checkbox"></div>
+                            <div class="task-text">Set up GitHub repository</div>
+                            <div class="task-priority priority-high">HIGH</div>
+                        </div>
+                        <div class="task-item" onclick="toggleTask(this)">
+                            <div class="task-checkbox"></div>
+                            <div class="task-text">Test export/import functionality</div>
+                            <div class="task-priority priority-medium">MED</div>
+                        </div>
+                        <div class="task-item" onclick="toggleTask(this)">
+                            <div class="task-checkbox"></div>
+                            <div class="task-text">Customize dashboard theme</div>
+                            <div class="task-priority priority-low">LOW</div>
+                        </div>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="action-btn" onclick="addTask()">+ Add Task</button>
+                        <button class="action-btn" onclick="clearCompleted()">Clear Done</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Notes -->
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-title">
+                        <span class="component-icon">📝</span>
+                        Quick Notes
+                    </div>
+                    <div class="component-status">./notes</div>
+                </div>
+                <div class="component-content">
+                    <textarea class="notes-area" placeholder="// Dashboard deployment notes...
+- Live URL: https://td-personal-dashboard.vercel.app
+- GitHub repo: github.com/tylerdiorio/td-personal-dashboard
+- Export/import works with JSON files
+- Data saves to localStorage automatically" id="notesArea"></textarea>
+                    <div class="action-buttons">
+                        <button class="action-btn" onclick="saveNotes()">Save</button>
+                        <button class="action-btn" onclick="clearNotes()">Clear</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Monitor -->
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-title">
+                        <span class="component-icon">⚡</span>
+                        System Monitor
+                    </div>
+                    <div class="component-status">./monitor</div>
+                </div>
+                <div class="component-content">
+                    <div class="monitor-grid">
+                        <div class="monitor-item">
+                            <div class="monitor-value good" id="cpu-usage">23%</div>
+                            <div class="monitor-label">CPU</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill good" style="width: 23%"></div>
+                            </div>
+                        </div>
+                        <div class="monitor-item">
+                            <div class="monitor-value warning" id="memory-usage">67%</div>
+                            <div class="monitor-label">Memory</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill warning" style="width: 67%"></div>
+                            </div>
+                        </div>
+                        <div class="monitor-item">
+                            <div class="monitor-value good" id="disk-usage">45%</div>
+                            <div class="monitor-label">Disk</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill good" style="width: 45%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calendar -->
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-title">
+                        <span class="component-icon">📅</span>
+                        Calendar
+                    </div>
+                    <div class="component-status">./calendar</div>
+                </div>
+                <div class="component-content">
+                    <div class="calendar-grid" id="calendar">
+                        <!-- Calendar will be generated by JavaScript -->
+                    </div>
+                    <div class="action-buttons">
+                        <button class="action-btn" onclick="prevMonth()">← Prev</button>
+                        <button class="action-btn" onclick="nextMonth()">Next →</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Client Management -->
+            <div class="component-card" style="grid-column: 1 / -1;">
+                <div class="component-header">
+                    <div class="component-title">
+                        <span class="component-icon">👥</span>
+                        Client Management
+                    </div>
+                    <div class="component-status">./clients</div>
+                </div>
+                <div class="component-content">
+                    <div class="client-grid" id="clientGrid">
+                        <!-- Client cards will be populated by JavaScript -->
+                    </div>
+
+                    <div class="client-details hidden" id="clientDetails">
+                        <div class="client-detail-header">
+                            <div class="client-detail-title">
+                                <div class="client-detail-logo" id="detailLogo">AB</div>
+                                <div class="client-detail-info">
+                                    <h3 id="detailName">Client Name</h3>
+                                    <p id="detailCompany">Company Name</p>
+                                </div>
+                            </div>
+                            <div class="action-buttons">
+                                <button class="action-btn" onclick="editClient()">✏️ Edit</button>
+                                <button class="action-btn" onclick="closeClientDetails()">✕ Close</button>
+                            </div>
+                        </div>
+
+                        <div class="client-tabs">
+                            <button class="client-tab active" onclick="switchClientTab('files')">📁 Files</button>
+                            <button class="client-tab" onclick="switchClientTab('projects')">📋 Projects</button>
+                            <button class="client-tab" onclick="switchClientTab('info')">ℹ️ Info</button>
+                        </div>
+
+                        <div class="client-tab-content active" id="filesTab">
+                            <div class="action-buttons" style="margin-bottom: 15px;">
+                                <button class="action-btn" onclick="uploadClientFile()">📤 Upload</button>
+                                <button class="action-btn" onclick="createClientFolder()">📁 New Folder</button>
+                            </div>
+                            <div class="client-file-grid" id="clientFiles">
+                                <!-- Client files will be populated -->
+                            </div>
+                        </div>
+
+                        <div class="client-tab-content" id="projectsTab">
+                            <div class="action-buttons" style="margin-bottom: 15px;">
+                                <button class="action-btn" onclick="addClientProject()">+ Add Project</button>
+                            </div>
+                            <div class="project-list" id="clientProjects">
+                                <!-- Client projects will be populated -->
+                            </div>
+                        </div>
+
+                        <div class="client-tab-content" id="infoTab">
+                            <form class="client-form" id="clientForm">
+                                <div class="client-form-group">
+                                    <label>Client Name</label>
+                                    <input type="text" id="clientName" placeholder="John Doe">
+                                </div>
+                                <div class="client-form-group">
+                                    <label>Company</label>
+                                    <input type="text" id="clientCompany" placeholder="ABC Corp">
+                                </div>
+                                <div class="client-form-group">
+                                    <label>Email</label>
+                                    <input type="email" id="clientEmail" placeholder="john@abccorp.com">
+                                </div>
+                                <div class="client-form-group">
+                                    <label>Phone</label>
+                                    <input type="tel" id="clientPhone" placeholder="+1 (555) 123-4567">
+                                </div>
+                                <div class="client-form-group">
+                                    <label>Website</label>
+                                    <input type="url" id="clientWebsite" placeholder="https://abccorp.com">
+                                </div>
+                                <div class="client-form-group">
+                                    <label>Industry</label>
+                                    <input type="text" id="clientIndustry" placeholder="Technology">
+                                </div>
+                                <div class="client-form-group full-width">
+                                    <label>Notes</label>
+                                    <textarea id="clientNotes" placeholder="Client preferences, requirements, special notes..."></textarea>
+                                </div>
+                                <div class="client-form-group full-width">
+                                    <div class="action-buttons">
+                                        <button type="button" class="action-btn" onclick="saveClientInfo()">💾 Save</button>
+                                        <button type="button" class="action-btn" onclick="deleteClient()">🗑️ Delete</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="action-btn" onclick="addNewClient()">+ Add Client</button>
+                        <button class="action-btn" onclick="exportClients()">📤 Export</button>
+                        <button class="action-btn" onclick="importClients()">📥 Import</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="component-card">
+                <div class="component-header">
+                    <div class="component-title">
+                        <span class="component-icon">📈</span>
+                        Recent Activity
+                    </div>
+                    <div class="component-status">./activity</div>
+                </div>
+                <div class="component-content">
+                    <div class="file-list">
+                        <div class="file-item">
+                            <div class="file-icon">🚀</div>
+                            <div class="file-name">Dashboard deployed to Vercel</div>
+                            <div class="file-date">now</div>
+                        </div>
+                        <div class="file-item">
+                            <div class="file-icon">💾</div>
+                            <div class="file-name">Added export/import functionality</div>
+                            <div class="file-date">5 min ago</div>
+                        </div>
+                        <div class="file-item">
+                            <div class="file-icon">🎨</div>
+                            <div class="file-name">Enhanced dashboard design</div>
+                            <div class="file-date">10 min ago</div>
+                        </div>
+                        <div class="file-item">
+                            <div class="file-icon">📁</div>
+                            <div class="file-name">Created GitHub repository</div>
+                            <div class="file-date">15 min ago</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div id="notification" class="notification"></div>
+
+    <script src="dashboard.js"></script>
+</body>
+</html>

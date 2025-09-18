@@ -1,0 +1,17 @@
+{
+  "name": "td-personal-dashboard",
+  "version": "1.0.0",
+  "description": "TD Studios Personal Dashboard with Client Management",
+  "main": "index.html",
+  "scripts": {
+    "start": "serve .",
+    "build": "echo 'Static site - no build needed'",
+    "dev": "serve . -p 3000"
+  },
+  "keywords": ["dashboard", "client-management", "portfolio", "td-studios"],
+  "author": "Tyler Diorio - TD Studios",
+  "license": "MIT",
+  "devDependencies": {
+    "serve": "^14.2.1"
+  }
+}
